@@ -20,6 +20,7 @@
       use b2mod_switches
       use b2mod_recycle
       use b2mod_xerset
+      use b2mod_b2cmfs, only : isymm
 #if ( defined(B25_EIRENE) && defined(USE_MPI) )
       use eirmod_parmmod
      , , only : ifoff
@@ -157,7 +158,7 @@
 *   ..procedures
       character*32 get_B25_hash
       external get_B25_hash
-      external prgini, prgend, cfopen, cfruin
+      external prgini, prgend, cfopen, cfruin, cfruin_opt, cfruch
 *   ..initialise input/output unit numbers
       data ninp/50,51,52,53,54,55,56/
 #ifdef JET
@@ -171,6 +172,7 @@
       subroutine b2mn_init
       implicit none
       integer idum(0:9)
+      character*120 cdum
 
 *   ..program start-up calls
 #ifdef USE_MPI
@@ -236,26 +238,59 @@ csw
         call xerrab('Using old input format. Run b2us first.')
       endif
 *   ..obtain mapping/geometry dimensions from file
-      call cfruin (ninp(1),7,idum,'nCi,nCg,nCv,nFc,nVx,nFs,nFt')
-      mpg%nCi = idum(0) 
-      mpg%nCg = idum(1) 
+      mpg%hasTopologicalData = .false.
+      mpg%topoID = 0
+      mpg%nOpt = 0
+      mpg%nDiv = 0
+      mpg%nfcDiv = 0
+
+      call cfruin (ninp(1), 7, idum, 'nCi,nCg,nCv,nFc,nVx,nFs,nFt')
+      mpg%nCi = idum(0)
+      mpg%nCg = idum(1)
       mpg%nCv = idum(2)
       mpg%nFc = idum(3)
       mpg%nVx = idum(4)
       mpg%nFs = idum(5)
       mpg%nFt = idum(6)
-      call cfruin (ninp(1),5,idum,'nCmxVx,nCmxFc,nVmxCv,nVmxFc,nCmxNv')
+
+      call cfruin (ninp(1), 5, idum,
+     &  'nCmxVx,nCmxFc,nVmxCv,nVmxFc,nCmxNv')
       mpg%nCmxVx = idum(0)
       mpg%nCmxFc = idum(1)
       mpg%nVmxCv = idum(2)
       mpg%nVmxFc = idum(3)
       mpg%nCmxNv = idum(4)
-      call cfruin (ninp(1),1,idum,'isClassicalGrid')
+
+      call cfruin (ninp(1), 1, idum, 'isClassicalGrid')
       mpg%isClassicalGrid = idum(0)
-      call cfruin (ninp(1),3,idum,'nx,ny,nncut')
-      mpg%nx    = idum(0)
-      mpg%ny    = idum(1)
-      mpg%nncut = idum(2)
+      call cfruin_opt (ninp(1), 3, idum, 'nx,ny,nncut')
+      if (mpg%isClassicalGrid.eq.1) then
+        mpg%nx = idum(0)
+        mpg%ny = idum(1)
+        mpg%nncut = idum(2)
+      else
+        mpg%nx = -1
+        mpg%ny = -1
+        mpg%nncut = -1
+      endif
+
+      if (b2fgmtry_version .ge. '03.002.002') then
+        mpg%hasTopologicalData = .true.
+        call cfruin (ninp(1), 1, idum, 'topoflag')
+        mpg%topoID = idum(0)
+        call cfruin (ninp(1), 6, idum,
+     &    'nX,nO,nS,nT,nDiv,nDivFc')
+        mpg%nXpt = idum(0)
+        mpg%nOpt = idum(1)
+        mpg%nStr = idum(2)
+        mpg%nTgc = idum(3)
+        mpg%nDiv = idum(4)
+        mpg%nfcDiv = idum(5)
+      endif
+
+      call cfruch (ninp(1), 120, cdum, 'label')
+      call cfruin (ninp(1), 1, idum, 'isymm')
+      isymm = idum(0)
 *   ..obtain ns from parameters file
       call cfruin (ninp(2), 1, idum, 'ns')
       ns = idum(0)
