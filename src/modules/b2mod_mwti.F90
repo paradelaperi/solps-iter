@@ -261,7 +261,7 @@ contains
           enddo
           close(99)
         case (2)
-          if (mpg%nnreg(0).ge.7 .and. mpg%nXpt.gt.1) then
+          if (mpg%nnreg(0).ge.7 .and. mpg%nXpt.gt.1 .and. (maxval(mpg%strDiv) >= 4)) then
             if (.not. allocated(dstl)) then
               allocate(dstl(1:mpg%divFcP(i,2)), dsTLT(1:mpg%divFcP(i,2)), dsTLP(1:mpg%divFcP(i,2)))
             end if
@@ -2033,7 +2033,7 @@ contains
           call rwcdf(rw,ncid,'dsLT',imap,dsLT,iret)
           call rwcdf(rw,ncid,'dsLP',imap,dsLP,iret)
         case (2)
-          if (mpg%nnreg(0).ge.7 .and. mpg%nXpt.gt.1) then
+          if (mpg%nnreg(0).ge.7 .and. mpg%nXpt.gt.1 .and. (maxval(mpg%strDiv) >= 4)) then
             allocate(fclist(mpg%divFcP(2,2)))
             allocate(cvlist(mpg%divFcP(2,2)))
             allocate(cnlist(mpg%divFcP(2,2)))
@@ -2163,30 +2163,29 @@ contains
         end select
       enddo
       call rwcdf(rw,ncid,'timesa',imap,timesa,iret)
-      imap(1)=1
-      imap(2)=1
-      imap(3)=1
       if (write_2d .ge. 1) then
-        call rwcdf(rw,ncid,'na2d',imap,pl%na,iret)
-        call rwcdf(rw,ncid,'ne2d',imap,dv%ne,iret)
-        call rwcdf(rw,ncid,'te2d',imap,pl%te,iret)
-        call rwcdf(rw,ncid,'ti2d',imap,pl%ti,iret)
+        call rwcdf(rw,ncid,'na2d',(/1,1,1/),pl%na,iret)
+        call rwcdf(rw,ncid,'ne2d',(/1,1/),dv%ne,iret)
+        call rwcdf(rw,ncid,'te2d',(/1,1/),pl%te,iret)
+        call rwcdf(rw,ncid,'ti2d',(/1,1/),pl%ti,iret)
         if (write_2d .ge. 2) then
-          call rwcdf(rw,ncid,'po2d',imap,pl%po,iret)
-          call rwcdf(rw,ncid,'kin2d',imap,dv%kinrgy,iret)
-          call rwcdf(rw,ncid,'rsahi2d',imap,srw%rsahi,iret)
-          call rwcdf(rw,ncid,'rsana2d',imap,srw%rsana,iret)
-          call rwcdf(rw,ncid,'rrahi2d',imap,srw%rrahi,iret)
-          call rwcdf(rw,ncid,'rrana2d',imap,srw%rrana,iret)
-          call rwcdf(rw,ncid,'rcxhi2d',imap,srw%rcxhi,iret)
-          call rwcdf(rw,ncid,'rcxna2d',imap,srw%rcxna,iret)
-          call rwcdf(rw,ncid,'rqrad2d',imap,srw%rqrad,iret)
-          call rwcdf(rw,ncid,'fhe2d',imap,dv%fhe,iret)
-          call rwcdf(rw,ncid,'fhi2d',imap,dv%fhi,iret)
-          call rwcdf(rw,ncid,'fch2d',imap,dv%fch,iret)
-          call rwcdf(rw,ncid,'fna2d',imap,dv%fna,iret)
+          call rwcdf(rw,ncid,'po2d',(/1,1/),pl%po,iret)
+          call rwcdf(rw,ncid,'kin2d',(/1,1,1/),dv%kinrgy,iret)
+          call rwcdf(rw,ncid,'rsahi2d',(/1,1,1/),srw%rsahi,iret)
+          call rwcdf(rw,ncid,'rsana2d',(/1,1,1/),srw%rsana,iret)
+          call rwcdf(rw,ncid,'rrahi2d',(/1,1,1/),srw%rrahi,iret)
+          call rwcdf(rw,ncid,'rrana2d',(/1,1,1/),srw%rrana,iret)
+          call rwcdf(rw,ncid,'rcxhi2d',(/1,1,1/),srw%rcxhi,iret)
+          call rwcdf(rw,ncid,'rcxna2d',(/1,1,1/),srw%rcxna,iret)
+          call rwcdf(rw,ncid,'rqrad2d',(/1,1,1/),srw%rqrad,iret)
+          call rwcdf(rw,ncid,'fhe2d',(/1,1,1/),dv%fhe,iret)
+          call rwcdf(rw,ncid,'fhi2d',(/1,1,1/),dv%fhi,iret)
+          call rwcdf(rw,ncid,'fch2d',(/1,1,1/),dv%fch,iret)
+          call rwcdf(rw,ncid,'fna2d',(/1,1,1,1/),dv%fna,iret)
         endif
       endif
+      imap(1)=1
+      imap(2)=1
       call rwcdf(rw,ncid,'fnixip',imap,fnixip,iret)
       call rwcdf(rw,ncid,'feexip',imap,feexip,iret)
       call rwcdf(rw,ncid,'feixip',imap,feixip,iret)
@@ -2198,31 +2197,31 @@ contains
       call rwcdf(rw,ncid,'fetxap',imap,fetxap,iret)
       call rwcdf(rw,ncid,'fchxap',imap,fchxap,iret)
 
-      call rwcdf(rw,ncid,'nasepi',imap,nasepi,iret)
+      call rwcdf(rw,ncid,'nasepi',(/1,1,1/),nasepi,iret)
       call rwcdf(rw,ncid,'nesepi',imap,nesepi,iret)
       call rwcdf(rw,ncid,'tesepi',imap,tesepi,iret)
       call rwcdf(rw,ncid,'tisepi',imap,tisepi,iret)
       if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dabsepi',imap,dabsepi,iret)
-        call rwcdf(rw,ncid,'tabsepi',imap,tabsepi,iret)
+        call rwcdf(rw,ncid,'dabsepi',(/1,1,1/),dabsepi,iret)
+        call rwcdf(rw,ncid,'tabsepi',(/1,1,1/),tabsepi,iret)
       endif
-      if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dmbsepi',imap,dmbsepi,iret)
-        call rwcdf(rw,ncid,'tmbsepi',imap,tmbsepi,iret)
+      if (nnmoli.gt.0) then
+        call rwcdf(rw,ncid,'dmbsepi',(/1,1,1/),dmbsepi,iret)
+        call rwcdf(rw,ncid,'tmbsepi',(/1,1,1/),tmbsepi,iret)
       endif
       call rwcdf(rw,ncid,'posepi',imap,posepi,iret)
       call rwcdf(rw,ncid,'ktsepi',imap,ktsepi,iret)
-      call rwcdf(rw,ncid,'nasepm',imap,nasepm,iret)
+      call rwcdf(rw,ncid,'nasepm',(/1,1,1/),nasepm,iret)
       call rwcdf(rw,ncid,'nesepm',imap,nesepm,iret)
       call rwcdf(rw,ncid,'tesepm',imap,tesepm,iret)
       call rwcdf(rw,ncid,'tisepm',imap,tisepm,iret)
       if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dabsepm',imap,dabsepm,iret)
-        call rwcdf(rw,ncid,'tabsepm',imap,tabsepm,iret)
+        call rwcdf(rw,ncid,'dabsepm',(/1,1,1/),dabsepm,iret)
+        call rwcdf(rw,ncid,'tabsepm',(/1,1,1/),tabsepm,iret)
       endif
       if (nnmoli.gt.0) then
-        call rwcdf(rw,ncid,'dmbsepm',imap,dmbsepm,iret)
-        call rwcdf(rw,ncid,'tmbsepm',imap,tmbsepm,iret)
+        call rwcdf(rw,ncid,'dmbsepm',(/1,1,1/),dmbsepm,iret)
+        call rwcdf(rw,ncid,'tmbsepm',(/1,1,1/),tmbsepm,iret)
       endif
       call rwcdf(rw,ncid,'posepm',imap,posepm,iret)
       call rwcdf(rw,ncid,'ktsepm',imap,ktsepm,iret)
@@ -2233,26 +2232,26 @@ contains
       call rwcdf(rw,ncid,'vxsepm',imap,vxsepm,iret)
       call rwcdf(rw,ncid,'vysepm',imap,vysepm,iret)
       call rwcdf(rw,ncid,'vssepm',imap,vssepm,iret)
-      call rwcdf(rw,ncid,'nasepa',imap,nasepa,iret)
+      call rwcdf(rw,ncid,'nasepa',(/1,1,1/),nasepa,iret)
       call rwcdf(rw,ncid,'nesepa',imap,nesepa,iret)
       call rwcdf(rw,ncid,'tesepa',imap,tesepa,iret)
       call rwcdf(rw,ncid,'tisepa',imap,tisepa,iret)
       if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dabsepa',imap,dabsepa,iret)
-        call rwcdf(rw,ncid,'tabsepa',imap,tabsepa,iret)
+        call rwcdf(rw,ncid,'dabsepa',(/1,1,1/),dabsepa,iret)
+        call rwcdf(rw,ncid,'tabsepa',(/1,1,1/),tabsepa,iret)
       endif
       if (nnmoli.gt.0) then
-        call rwcdf(rw,ncid,'dmbsepa',imap,dmbsepa,iret)
-        call rwcdf(rw,ncid,'tmbsepa',imap,tmbsepa,iret)
+        call rwcdf(rw,ncid,'dmbsepa',(/1,1,1/),dmbsepa,iret)
+        call rwcdf(rw,ncid,'tmbsepa',(/1,1,1/),tmbsepa,iret)
       endif
       call rwcdf(rw,ncid,'posepa',imap,posepa,iret)
       call rwcdf(rw,ncid,'ktsepa',imap,ktsepa,iret)
-      call rwcdf(rw,ncid,'namxip',imap,namxip,iret)
+      call rwcdf(rw,ncid,'namxip',(/1,1,1/),namxip,iret)
       call rwcdf(rw,ncid,'nemxip',imap,nemxip,iret)
       call rwcdf(rw,ncid,'temxip',imap,temxip,iret)
       call rwcdf(rw,ncid,'timxip',imap,timxip,iret)
       call rwcdf(rw,ncid,'pomxip',imap,pomxip,iret)
-      call rwcdf(rw,ncid,'namxap',imap,namxap,iret)
+      call rwcdf(rw,ncid,'namxap',(/1,1,1/),namxap,iret)
       call rwcdf(rw,ncid,'nemxap',imap,nemxap,iret)
       call rwcdf(rw,ncid,'temxap',imap,temxap,iret)
       call rwcdf(rw,ncid,'timxap',imap,timxap,iret)
@@ -3189,29 +3188,26 @@ contains
       call rwcdf(rw,ncid,'temxap_av',imap,temxap_av,iret)
       call rwcdf(rw,ncid,'timxap_av',imap,timxap_av,iret)
       call rwcdf(rw,ncid,'pomxap_av',imap,pomxap_av,iret)
-      imap(1)=1
-      imap(2)=1
-      imap(3)=nncutmax
-      call rwcdf(rw,ncid,'nasepm_av',imap,nasepm_av,iret)
-      call rwcdf(rw,ncid,'nasepi_av',imap,nasepi_av,iret)
-      call rwcdf(rw,ncid,'nasepa_av',imap,nasepa_av,iret)
-      call rwcdf(rw,ncid,'namxip_av',imap,namxip_av,iret)
-      call rwcdf(rw,ncid,'namxap_av',imap,namxap_av,iret)
+      call rwcdf(rw,ncid,'nasepm_av',(/1,1,nncutmax/),nasepm_av,iret)
+      call rwcdf(rw,ncid,'nasepi_av',(/1,1,nncutmax/),nasepi_av,iret)
+      call rwcdf(rw,ncid,'nasepa_av',(/1,1,nncutmax/),nasepa_av,iret)
+      call rwcdf(rw,ncid,'namxip_av',(/1,1,nncutmax/),namxip_av,iret)
+      call rwcdf(rw,ncid,'namxap_av',(/1,1,nncutmax/),namxap_av,iret)
       if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dabsepm_av',imap,dabsepm_av,iret)
-        call rwcdf(rw,ncid,'tabsepm_av',imap,tabsepm_av,iret)
-        call rwcdf(rw,ncid,'dabsepi_av',imap,dabsepi_av,iret)
-        call rwcdf(rw,ncid,'tabsepi_av',imap,tabsepi_av,iret)
-        call rwcdf(rw,ncid,'dabsepa_av',imap,dabsepa_av,iret)
-        call rwcdf(rw,ncid,'tabsepa_av',imap,tabsepa_av,iret)
+        call rwcdf(rw,ncid,'dabsepm_av',(/1,1,nncutmax/),dabsepm_av,iret)
+        call rwcdf(rw,ncid,'tabsepm_av',(/1,1,nncutmax/),tabsepm_av,iret)
+        call rwcdf(rw,ncid,'dabsepi_av',(/1,1,nncutmax/),dabsepi_av,iret)
+        call rwcdf(rw,ncid,'tabsepi_av',(/1,1,nncutmax/),tabsepi_av,iret)
+        call rwcdf(rw,ncid,'dabsepa_av',(/1,1,nncutmax/),dabsepa_av,iret)
+        call rwcdf(rw,ncid,'tabsepa_av',(/1,1,nncutmax/),tabsepa_av,iret)
       endif
       if (nnmoli.gt.0) then
-        call rwcdf(rw,ncid,'dmbsepm_av',imap,dmbsepm_av,iret)
-        call rwcdf(rw,ncid,'tmbsepm_av',imap,tmbsepm_av,iret)
-        call rwcdf(rw,ncid,'dmbsepi_av',imap,dmbsepi_av,iret)
-        call rwcdf(rw,ncid,'tmbsepi_av',imap,tmbsepi_av,iret)
-        call rwcdf(rw,ncid,'dmbsepa_av',imap,dmbsepa_av,iret)
-        call rwcdf(rw,ncid,'tmbsepa_av',imap,tmbsepa_av,iret)
+        call rwcdf(rw,ncid,'dmbsepm_av',(/1,1,nncutmax/),dmbsepm_av,iret)
+        call rwcdf(rw,ncid,'tmbsepm_av',(/1,1,nncutmax/),tmbsepm_av,iret)
+        call rwcdf(rw,ncid,'dmbsepi_av',(/1,1,nncutmax/),dmbsepi_av,iret)
+        call rwcdf(rw,ncid,'tmbsepi_av',(/1,1,nncutmax/),tmbsepi_av,iret)
+        call rwcdf(rw,ncid,'dmbsepa_av',(/1,1,nncutmax/),dmbsepa_av,iret)
+        call rwcdf(rw,ncid,'tmbsepa_av',(/1,1,nncutmax/),tmbsepa_av,iret)
       endif
 
 !wdk standard deviations
@@ -3240,29 +3236,26 @@ contains
       call rwcdf(rw,ncid,'temxap_std',imap,temxap_std,iret)
       call rwcdf(rw,ncid,'timxap_std',imap,timxap_std,iret)
       call rwcdf(rw,ncid,'pomxap_std',imap,pomxap_std,iret)
-      imap(1)=1
-      imap(2)=1
-      imap(3)=nncutmax
-      call rwcdf(rw,ncid,'nasepm_std',imap,nasepm_std,iret)
-      call rwcdf(rw,ncid,'nasepi_std',imap,nasepi_std,iret)
-      call rwcdf(rw,ncid,'nasepa_std',imap,nasepa_std,iret)
-      call rwcdf(rw,ncid,'namxip_std',imap,namxip_std,iret)
-      call rwcdf(rw,ncid,'namxap_std',imap,namxap_std,iret)
+      call rwcdf(rw,ncid,'nasepm_std',(/1,1,nncutmax/),nasepm_std,iret)
+      call rwcdf(rw,ncid,'nasepi_std',(/1,1,nncutmax/),nasepi_std,iret)
+      call rwcdf(rw,ncid,'nasepa_std',(/1,1,nncutmax/),nasepa_std,iret)
+      call rwcdf(rw,ncid,'namxip_std',(/1,1,nncutmax/),namxip_std,iret)
+      call rwcdf(rw,ncid,'namxap_std',(/1,1,nncutmax/),namxap_std,iret)
       if (nnatmi.gt.0) then
-        call rwcdf(rw,ncid,'dabsepm_std',imap,dabsepm_std,iret)
-        call rwcdf(rw,ncid,'tabsepm_std',imap,tabsepm_std,iret)
-        call rwcdf(rw,ncid,'dabsepi_std',imap,dabsepi_std,iret)
-        call rwcdf(rw,ncid,'tabsepi_std',imap,tabsepi_std,iret)
-        call rwcdf(rw,ncid,'dabsepa_std',imap,dabsepa_std,iret)
-        call rwcdf(rw,ncid,'tabsepa_std',imap,tabsepa_std,iret)
+        call rwcdf(rw,ncid,'dabsepm_std',(/1,1,nncutmax/),dabsepm_std,iret)
+        call rwcdf(rw,ncid,'tabsepm_std',(/1,1,nncutmax/),tabsepm_std,iret)
+        call rwcdf(rw,ncid,'dabsepi_std',(/1,1,nncutmax/),dabsepi_std,iret)
+        call rwcdf(rw,ncid,'tabsepi_std',(/1,1,nncutmax/),tabsepi_std,iret)
+        call rwcdf(rw,ncid,'dabsepa_std',(/1,1,nncutmax/),dabsepa_std,iret)
+        call rwcdf(rw,ncid,'tabsepa_std',(/1,1,nncutmax/),tabsepa_std,iret)
       endif
       if (nnmoli.gt.0) then
-        call rwcdf(rw,ncid,'dmbsepm_std',imap,dmbsepm_std,iret)
-        call rwcdf(rw,ncid,'tmbsepm_std',imap,tmbsepm_std,iret)
-        call rwcdf(rw,ncid,'dmbsepi_std',imap,dmbsepi_std,iret)
-        call rwcdf(rw,ncid,'tmbsepi_std',imap,tmbsepi_std,iret)
-        call rwcdf(rw,ncid,'dmbsepa_std',imap,dmbsepa_std,iret)
-        call rwcdf(rw,ncid,'tmbsepa_std',imap,tmbsepa_std,iret)
+        call rwcdf(rw,ncid,'dmbsepm_std',(/1,1,nncutmax/),dmbsepm_std,iret)
+        call rwcdf(rw,ncid,'tmbsepm_std',(/1,1,nncutmax/),tmbsepm_std,iret)
+        call rwcdf(rw,ncid,'dmbsepi_std',(/1,1,nncutmax/),dmbsepi_std,iret)
+        call rwcdf(rw,ncid,'tmbsepi_std',(/1,1,nncutmax/),tmbsepi_std,iret)
+        call rwcdf(rw,ncid,'dmbsepa_std',(/1,1,nncutmax/),dmbsepa_std,iret)
+        call rwcdf(rw,ncid,'tmbsepa_std',(/1,1,nncutmax/),tmbsepa_std,iret)
       endif
       iret = nf_close(ncid)
       call check_cdf_status(iret)
