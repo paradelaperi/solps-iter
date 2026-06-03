@@ -42,8 +42,8 @@
 
 * ..computation
 *   ..read geometry
-      call cfruch (ninp(1), 120, lblgm, 'label')
-      call cfruin (ninp(1), 1, idum, 'isymm')
+*      call cfruch (ninp(1), 120, lblgm, 'label')
+*      call cfruin (ninp(1), 1, idum, 'isymm')
       call read_b2fgmtry (ninp(1), mpg, geo)
 *   ..read physics common
       call cfruch (ninp(2), 120, lblcp, 'label')

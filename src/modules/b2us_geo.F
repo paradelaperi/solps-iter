@@ -458,14 +458,15 @@
      &           iCv, iFc, iVx, inCv, iXpt, iFc1, iFc2, iVx1, iVx2, iFt,
      &           inv_dist(mpg%nVx)
       integer :: count_up, count_down, count_eq, ndivStrVx,
-     &           ndivStr, ndivTg, tXptVx
+     &           ndivStr, ndivTg, tXptVx, iCvFpsiMax
       integer, allocatable :: old_face_list(:), verts(:),
      &           divStrVx(:), divStrVxind(:), tdivFc(:),
      &           tdivFcVx1(:), tdivFcVx2(:)
       integer, save :: temp_ignore_geo = 0
       real (kind=R8) :: hzconst, r0, z0, t0, dux, duy, du, sbf,
      .  Psi1, Psi2, dpsi(mpg%nCv),
-     .  dpsi_max_down, dpsi_max_up
+     .  dpsi_max_down, dpsi_max_up, cvFpsi_diff, cvFpsi_tol,
+     .  cvFpsi_max_diff, cvFpsi_max_tol, cvFpsi_max_value
       logical active, match_found
       logical, allocatable :: isPrimaryXpoint(:)
       intrinsic maxval, abs, sqrt
@@ -540,15 +541,30 @@
 *   ..precompute psi for flux tube
       do iFt = 1, mpg%nFt
         gm%ftFpsi(iFt) = gm%cvFpsi(mpg%ftCv(mpg%ftCvP(iFt,1)))
+        cvFpsi_max_diff = 0._R8
+        cvFpsi_max_tol = 0._R8
+        cvFpsi_max_value = gm%ftFpsi(iFt)
+        iCvFpsiMax = mpg%ftCv(mpg%ftCvP(iFt,1))
         do i = 1, mpg%ftCvP(iFt,2)
           iCv = mpg%ftCv(mpg%ftCvP(iFt,1)+i-1)
-          if (gm%cvFpsi(iCv).ne.gm%ftFpsi(iFt)) then
-            write (*,'(a,i6,a,i4)')
-     &       'Warning: cvFpsi value in cell ', iCv,
-     &       ' not equal to value in its flux tube ', iFt
-            write (*,*) gm%cvFpsi(iCv), gm%ftFpsi(iFt)
+          cvFpsi_diff = abs(gm%cvFpsi(iCv) - gm%ftFpsi(iFt))
+          cvFpsi_tol = max(1.e-5_R8, 1.e-4_R8 *
+     &      max(abs(gm%cvFpsi(iCv)), abs(gm%ftFpsi(iFt))))
+          if (cvFpsi_diff .gt. cvFpsi_max_diff) then
+            cvFpsi_max_diff = cvFpsi_diff
+            cvFpsi_max_tol = cvFpsi_tol
+            cvFpsi_max_value = gm%cvFpsi(iCv)
+            iCvFpsiMax = iCv
           endif
         enddo
+        if (cvFpsi_max_diff .gt. cvFpsi_max_tol) then
+          write (*,'(a,i4,a,i6)')
+     &     'Warning: maximum cvFpsi discrepancy in flux tube ', iFt,
+     &     ' occurs in cell ', iCvFpsiMax
+          write (*,*) cvFpsi_max_value, gm%ftFpsi(iFt)
+          write (*,*) 'maximum difference/tolerance ',
+     &      cvFpsi_max_diff, cvFpsi_max_tol
+        endif
       enddo
 
 *   ..set weights for interpolation to vertices
@@ -1008,10 +1024,11 @@
         write (*,*) 'b2us_geo: general topology orientation kept'
       else
       iXpt = 0
-      if (mpg%nnreg(0).eq.1.or..not.allocated(mpg%Xpt)) then
+      if (mpg%nnreg(0).eq.1) then
 !! TODO: Find a way to ascertain, if flux surfaces are defined,
 !!       whether the psi value is increasing or decreasing radially
       elseif (mpg%nnreg(0).eq.2) then
+        if (allocated(mpg%tgVx).and.mpg%nTgc.gt.0) then
         do i = mpg%vxFcP(mpg%tgVx(1),1),
      &         mpg%vxFcP(mpg%tgVx(1),1)+mpg%vxFcP(mpg%tgVx(1),2)-1
           iFc = mpg%vxFc(i)
@@ -1032,7 +1049,11 @@
      &                          maxval(dabs(gm%fsPsi)).eq.0.0_R8
           end if
         end do
-      else if (mpg%nnreg(0).eq.4) then
+        else
+          write (*,*) 'b2us_geo: limiter topology without ' //
+     &      'tangency point; leaving default orientation'
+        end if
+      else if (mpg%nnreg(0).eq.4.and.mpg%nXpt.ge.1) then
         do i = mpg%vxFcP(mpg%Xpt(1),1),
      &         mpg%vxFcP(mpg%Xpt(1),1)+mpg%vxFcP(mpg%Xpt(1),2)-1
           iFc = mpg%vxFc(i)
@@ -1051,9 +1072,9 @@
           end if
         end do
         iXpt = 1
-      else if (mpg%nnreg(0).eq.5) then
+      else if (mpg%nnreg(0).eq.5.and.mpg%nXpt.ge.1) then
         iXpt = 1
-      else if (mpg%nnreg(0).ge.7) then
+      else if (mpg%nnreg(0).ge.7.and.mpg%nXpt.ge.1) then
         active = .false.
         do i = mpg%vxCvP(mpg%Xpt(1),1),
      &         mpg%vxCvP(mpg%Xpt(1),1) + mpg%vxCvP(mpg%Xpt(1),2) - 1
@@ -1062,7 +1083,7 @@
         end do
         if (active) then
           iXpt = 1
-        else
+        else if (mpg%nXpt.ge.2) then
           iXpt = 2
         end if
       end if
@@ -1404,10 +1425,12 @@
       type (mapping), intent (in) :: mpg
       type (geometry), intent (inout) :: gm
       integer :: iCv, iCv1, iCv2, ic
-      integer :: iFc, iFs, iFt, iVx, i, j
+      integer :: iFc, iFs, iFt, iVx, i, j, k, l,
+     &  nFsEndpoint, nFsFaceAtVertex
       integer, save :: conn_style = 0, iout = 0
       real (kind=r8) :: wrk0(mpg%nCv), wrk1(mpg%nCv), L1, L2, LL,
      .  tt0(mpg%nFt), tt1(mpg%nFt), tt2(mpg%nFt), tt3(mpg%nFt)
+      logical :: fsIsClosedLoop
       external ipgeti, my_out_us, xerrab
 
       call ipgeti ('b2mndr_conn_style', conn_style)
@@ -1512,13 +1535,32 @@
           gm%fsConn(iFs) = gm%fsConn(iFs) +
      &                     gm%fcHt(iFc)*gm%fcBb(iFc,3)/gm%fcBb(iFc,0)
         end do
+        nFsEndpoint = 0
+        do i = mpg%fsFcP(iFs,1), mpg%fsFcP(iFs,1)+mpg%fsFcP(iFs,2)-1
+          iFc = mpg%fsFc(i)
+          do k = 1, 2
+            iVx = mpg%fcVx(iFc,k)
+            nFsFaceAtVertex = 0
+            do l = mpg%vxFcP(iVx,1),
+     &        mpg%vxFcP(iVx,1)+mpg%vxFcP(iVx,2)-1
+              if (mpg%fcFs(mpg%vxFc(l)).eq.iFs) then
+                nFsFaceAtVertex = nFsFaceAtVertex + 1
+              endif
+            enddo
+            if (nFsFaceAtVertex.eq.1) then
+              nFsEndpoint = nFsEndpoint + 1
+            endif
+          enddo
+        enddo
+        fsIsClosedLoop = mpg%fsFcP(iFs,2).gt.0 .and. nFsEndpoint.eq.0
         iFc = mpg%fsFc(mpg%fsFcP(iFs,1))
         iCv1 = mpg%fcCv(iFc,1)
         iCv2 = mpg%fcCv(iFc,2)
-        if (((mpg%cvOnClosedSurface(iCv1).or.iCv1.gt.mpg%nCi) .and.
+        if (fsIsClosedLoop .or.
+     &      (((mpg%cvOnClosedSurface(iCv1).or.iCv1.gt.mpg%nCi) .and.
      &       (mpg%cvOnClosedSurface(iCv2).or.iCv2.gt.mpg%nCi)) .or.
      &        iFs.eq.mpg%iFssep .or.
-     &       (iFs.eq.mpg%iFssep2.and.mpg%iFssep2.gt.0)) then
+     &       (iFs.eq.mpg%iFssep2.and.mpg%iFssep2.gt.0))) then
           do j = mpg%fsVxP(iFs,1), mpg%fsVxP(iFs,1)+mpg%fsVxP(iFs,2)-1
             iVx = mpg%fsVx(j)
             gm%vxConn(iVx) = gm%fsConn(iFs)
@@ -1708,6 +1750,8 @@ cxpb  and the radial value to 'radial' faces.
       integer, intent(in) :: ifc, ivx
       real(kind=R8), intent (inout) :: LL
       integer fc_current, vx_current, fc_next, vx1, vx2, j
+      integer nstep, max_steps
+      logical visited_face(mpg%nFc)
       logical found_next
 
 csc   This routine follows a flux surface starting from a vertex of a face
@@ -1717,6 +1761,10 @@ csc   than previous face, then identify next vertex
       fc_current = ifc
       vx_current = ivx
       found_next = .true.
+      nstep = 0
+      max_steps = mpg%nFc + 1
+      visited_face = .false.
+      visited_face(fc_current) = .true.
       do while (found_next)
          ! we have a new face, loop over all faces connected to the current vertex
          found_next = .false.
@@ -1726,6 +1774,7 @@ csc   than previous face, then identify next vertex
            if (fc_next==fc_current) cycle  ! we ingore the current face
            ! check if face belongs to same flux tube
            if (mpg%fcFs(fc_next)==ifs) then
+             if (visited_face(fc_next)) cycle
              ! face belongs to flux tube and is not the previous face
              found_next = .true.
              LL = LL + geo%fcHt(fc_next)*geo%fcBb(fc_next,3)/
@@ -1740,10 +1789,23 @@ csc   than previous face, then identify next vertex
              endif
              ! update the current face number
              fc_current = fc_next
+             visited_face(fc_current) = .true.
            endif
            ! stop the for loop if we found the next face
            if (found_next) exit
          enddo
+         if (found_next) then
+           nstep = nstep + 1
+           if (nstep.gt.max_steps) then
+             write (*,*) 'follow_flux_surface: runaway detected'
+             write (*,*) '  ifs, ifc, ivx = ', ifs, ifc, ivx
+             write (*,*) '  fc_current, vx_current = ',
+     &         fc_current, vx_current
+             write (*,*) '  nstep, max_steps = ', nstep, max_steps
+             call flush(6)
+             call xerrab ('follow_flux_surface runaway')
+           endif
+         endif
       end do! while
 
 
