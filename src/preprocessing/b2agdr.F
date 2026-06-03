@@ -78,6 +78,7 @@
       integer idum(0:9), redef_gmtry
       integer artificial_slab
       character lblgm*120
+      character b2fgmtry_write_version*10
       integer istyle
 *   ..initialisation
       data artificial_slab/0/
@@ -424,7 +425,11 @@
 
 * ..output - see module b2us_io and b2us.F
 *   ..write headers for output files - code from b2us.F
-      call cfverw (nout(1), newversion)
+      b2fgmtry_write_version = newversion
+      if (grid_version.gt.'03.002.000') then
+        b2fgmtry_write_version = '03.002.002'
+      endif
+      call cfverw (nout(1), b2fgmtry_write_version)
       idum(0) = m%nCi
       idum(1) = m%nCg
       idum(2) = m%nCv
