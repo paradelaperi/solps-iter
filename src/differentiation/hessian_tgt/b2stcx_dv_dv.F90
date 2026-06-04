@@ -327,6 +327,9 @@ SUBROUTINE B2STCX_NODIFF_NODIFF(ncv, nfc, ns, is0, ismain, switch, geo, &
           END IF
           rcxmo(icv, is) = rcxmo(icv, is) + t1*ua(icv, is)
           rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is)
+! BUGFIX:          rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is0)
+! BUGFIX IMPACT: cell rcxmo diagnostics/exports and b2plot balance;
+! BUGFIX IMPACT: expected no solve impact since smq0 and rcxmoreg are OK.
           rcxmoreg(mpg%cvreg(icv), is) = rcxmoreg(mpg%cvreg(icv), is) + &
 &           t1*ua(icv, is)
           rcxmoreg(mpg%cvreg(icv), is0) = rcxmoreg(mpg%cvreg(icv), is0) &
@@ -1029,6 +1032,9 @@ SUBROUTINE B2STCX_DV_NODIFF(ncv, nfc, ns, is0, ismain, switch, switchd, &
           END IF
           rcxmo(icv, is) = rcxmo(icv, is) + t1*ua(icv, is)
           rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is)
+! BUGFIX:          rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is0)
+! BUGFIX IMPACT: cell rcxmo diagnostics/exports and b2plot balance;
+! BUGFIX IMPACT: expected no solve impact since smq0 and rcxmoreg are OK.
           rcxmoreg(mpg%cvreg(icv), is) = rcxmoreg(mpg%cvreg(icv), is) + &
 &           t1*ua(icv, is)
           rcxmoreg(mpg%cvreg(icv), is0) = rcxmoreg(mpg%cvreg(icv), is0) &
@@ -2531,6 +2537,9 @@ SUBROUTINE B2STCX_DV_DV(ncv, nfc, ns, is0, ismain, switch, switchd, geo&
           END IF
           rcxmo(icv, is) = rcxmo(icv, is) + t1*ua(icv, is)
           rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is)
+! BUGFIX:          rcxmo(icv, is0) = rcxmo(icv, is0) - t2*ua(icv, is0)
+! BUGFIX IMPACT: cell rcxmo diagnostics/exports and b2plot balance;
+! BUGFIX IMPACT: expected no solve impact since smq0 and rcxmoreg are OK.
           rcxmoreg(mpg%cvreg(icv), is) = rcxmoreg(mpg%cvreg(icv), is) + &
 &           t1*ua(icv, is)
           rcxmoreg(mpg%cvreg(icv), is0) = rcxmoreg(mpg%cvreg(icv), is0) &
@@ -2677,4 +2686,3 @@ CONTAINS
   END FUNCTION ROXA
 
 END SUBROUTINE B2STCX_DV_DV
-

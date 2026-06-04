@@ -408,6 +408,7 @@ cwdk  implementation based on b2agmt_qc_style.eq.3 (?): inverse distance
      &      leftix(ix,iy).eq.NO_CONNECTIVITY) cycle
         Xvertices(:) = crx(ix,iy,:)
         Yvertices(:) = cry(iy,iy,:)
+c BUGFIX:        Yvertices(:) = cry(ix,iy,:)
         cgeo = cellGeoType(Xvertices, Yvertices)
         Xvertices(:) = crx(leftix(ix,iy),leftiy(ix,iy),:)
         Yvertices(:) = cry(leftix(ix,iy),leftiy(ix,iy),:)
@@ -606,6 +607,7 @@ cwdk  implementation based on b2agmt_qc_style.eq.3 (?): inverse distance
      &      bottomiy(ix,iy).eq.NO_CONNECTIVITY) cycle
         Xvertices(:) = crx(ix,iy,:)
         Yvertices(:) = cry(iy,iy,:)
+c BUGFIX:        Yvertices(:) = cry(ix,iy,:)
         cgeo = cellGeoType(Xvertices, Yvertices)
         Xvertices(:) = crx(bottomix(ix,iy),bottomiy(ix,iy),:)
         Yvertices(:) = cry(bottomix(ix,iy),bottomiy(ix,iy),:)

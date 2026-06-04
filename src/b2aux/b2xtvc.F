@@ -834,6 +834,8 @@
             iyb = ny-1
             iyp = ny-1
             iyd = ny1-1
+c BUGFIX: unreachable here: outer IF has already taken the isSnowflake path.
+c BUGFIX: review snowflake ixp initialization before changing this block.
           else if (isSnowflake) then
             ixm = leftcut(2)-1
             ixp = rightcut(1)
