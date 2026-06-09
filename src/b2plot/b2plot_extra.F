@@ -411,8 +411,7 @@ c     filling array and computing rate
      .                           FP1R(IR,1),FP1R(IR,2),FP1R(IR,3))
             ENDIF
           ELSEIF (DEF.LT.DEMIN) THEN
-c BUGFIX:            IF (IF2MN(IR).EQ.0) THEN
-            IF (IF2MN(IR).LT.0) THEN
+            IF (IF2MN(IR).EQ.0) THEN
               DO I = 0, 8
                 TEI=TEF**I
                 DO J = 0, 8
@@ -455,8 +454,7 @@ c BUGFIX:            IF (IF2MN(IR).EQ.0) THEN
      .                           FP2L(IR,1),FP2L(IR,2),FP2L(IR,3))
             ENDIF
           ELSEIF (DEF.GT.DEMAX) THEN
-c BUGFIX:            IF (IF2MX(IR).EQ.0) THEN
-            IF (IF2MX(IR).LT.0) THEN
+            IF (IF2MX(IR).EQ.0) THEN
               DO I = 0, 8
                 TEI=TEF**I
                 DO J = 0, 8
