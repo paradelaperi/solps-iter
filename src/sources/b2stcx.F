@@ -320,10 +320,7 @@ ctmp.dpc
      &         (1.0_R8+rg0)*t2
             endif
             rcxmo(iCv,is)=rcxmo(iCv,is)+t1*ua(iCv,is)
-            rcxmo(iCv,is0)=rcxmo(iCv,is0)-t2*ua(iCv,is)
-c BUGFIX:            rcxmo(iCv,is0)=rcxmo(iCv,is0)-t2*ua(iCv,is0)
-c BUGFIX IMPACT: cell rcxmo diagnostics/exports and b2plot balance;
-c BUGFIX IMPACT: expected no solve impact since smq0 and rcxmoreg are OK.
+            rcxmo(iCv,is0)=rcxmo(iCv,is0)-t2*ua(iCv,is0)
             rcxmoreg(mpg%cvReg(iCv),is)=
      1       rcxmoreg(mpg%cvReg(iCv),is)+t1*ua(iCv,is)
             rcxmoreg(mpg%cvReg(iCv),is0)=
