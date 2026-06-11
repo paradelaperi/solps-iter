@@ -145,7 +145,7 @@ contains
     real (kind=R8) :: &
          tmne(1),tmte(1),tmti(1),tmvol
 
-    integer i, j, is, iCv, iFc, ireg
+    integer i, j, is, iCv, iFc, ireg, nTarget
     integer target_offset
 
     real (kind=R8) :: fettmp, fdir
@@ -220,6 +220,26 @@ contains
       call xertst (0.le.target_offset.and.target_offset.le.1,'faulty internal parameter target_offset')
       write(*,*) 'target_offset ', target_offset
       call xertst(icsepomp.gt.0,'Invalid icsepomp value, check rzomp in b2.user.parameters')
+      call xertst(allocated(mpg%strDiv), &
+        'Invalid divertor topology: strDiv not allocated')
+      call xertst(allocated(mpg%divFcP), &
+        'Invalid divertor topology: divFcP not allocated')
+      call xertst(allocated(mpg%ifdiv), &
+        'Invalid divertor topology: ifdiv not allocated')
+      nTarget = maxval(mpg%strDiv)
+      call xertst(nTarget.gt.0, &
+        'Invalid divertor topology: no divertor targets')
+      call xertst(size(mpg%divFcP,1).ge.nTarget, &
+        'Invalid divertor topology: divFcP too small')
+      call xertst(size(mpg%ifdiv).ge.nTarget, &
+        'Invalid divertor topology: ifdiv too small')
+      do i = 1, nTarget
+        call xertst(mpg%divFcP(i,2).gt.0, &
+          'Invalid divertor topology: empty target face list')
+        call xertst(1.le.mpg%ifdiv(i).and. &
+          mpg%ifdiv(i).le.mpg%divFcP(i,2), &
+          'Invalid divertor topology: invalid target strike face')
+      enddo
       nc = max(mpg%nXpt,1)
       if (nimp.gt.0) then
         if (.not. allocated(dsi)) then

@@ -1243,9 +1243,10 @@ cwdk  can be derived directly from data in that file
       if (allocated(m%strDiv).and..not.m%hasTopologicalData) then
        indd = maxval(m%strDiv)
        if (indd.gt.0) then
-        allocate(m%ifdiv(maxval(m%strDiv)))
-        allocate(m%ivdiv(maxval(m%strDiv)))
-        allocate(m%divFcP(maxval(m%strDiv),2))
+        m%nDiv = indd
+        allocate(m%ifdiv(m%nDiv))
+        allocate(m%ivdiv(m%nDiv))
+        allocate(m%divFcP(m%nDiv,2))
         allocate(indFc(m%nFc))
         icount = 0
         m%ifdiv = 0
@@ -1262,10 +1263,11 @@ cwdk  can be derived directly from data in that file
             end if
           end do
         end do
-        allocate(m%divFc(icount))
-        allocate(m%divFcOr(icount))
+        m%nfcDiv = icount
+        allocate(m%divFc(m%nfcDiv))
+        allocate(m%divFcOr(m%nfcDiv))
         m%divFcOr = 0.0_R8
-        m%divFc(1:icount) = indFc(1:icount)
+        m%divFc(1:m%nfcDiv) = indFc(1:m%nfcDiv)
         do i = 1, indd ! now re-order them
           allocate(old_face_list(m%divFcP(i,2)))
           allocate(new_face_list(m%divFcP(i,2)))
