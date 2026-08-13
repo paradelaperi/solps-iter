@@ -86,7 +86,6 @@
       write(*, transport)
 #endif
 
-
 *   ..calculate actual transport coefficients
 
       do is=0,ns-1
@@ -98,8 +97,6 @@
       write(*,*) 'HCI field = ', hci
       write(*,*) 'VSA field = ', vsa
 !#endif
-
-
 
       return
 

@@ -50,8 +50,7 @@
      *  dna0(nCv,0:ns-1), dpa0(nCv,0:ns-1),
      &  vla0(nCv,0:1,0:ns-1), vsa0(nCv,0:ns-1),
      &  hci0(nCv), hcn0(nCv), hcib(nCv,0:ns-1),
-     &  vma0(nCv,0:1,0:ns-1),                             !srv 15.12.05
-     &  hcib_ipar(nCv,0:ns-1), vsa0_ipar(nCv,0:ns-1) !ipar for testing
+     &  vma0(nCv,0:1,0:ns-1)                              !srv 15.12.05
       real (kind=R8) ::
      *  hce0(nCv), sig0(nCv), alf0(nCv),
      &  hvi0(nCv,0:1), hve0(nCv,0:1), dkt0(nCv), dzt0(nCv),
@@ -479,13 +478,10 @@ cxpb Corrected for dimensionality
         enddo
       endif
 
-
-
-
       if(switch%b2tqna_transport_inputfields.eq.1) then
 #ifdef DBG
         write(*,*) 'b2tqna_transport_inputfields = ',
-     &       switch%b2tqna_transport_inputfields,' !! CIPAR'
+     &       switch%b2tqna_transport_inputfields
 #endif DBG
         call transport_input_fields(nCv, ns, pl, hcib, vsa0)
 *     ..recompute hci0, hcn0
@@ -493,7 +489,6 @@ cxpb Corrected for dimensionality
         hcn0 = 0.0_R8
         do is = 0, ns-1
 *       ..re-compute hci0
-          !! default combined ion-neutral, add neutral contribution to "total" hci0
           if (switch%tn_style.eq.0) then
             hci0 = hci0 + hcib(:,is)
           elseif (switch%tn_style.eq.1) then
@@ -510,12 +505,7 @@ cxpb Corrected for dimensionality
             hcn0 = hcn0 + hcib(:,is)
           endif
         enddo
-
       endif
-
-
-
-
 
       if(switch%b2tqna_iout.ne.0) then                               !srv 10.11.09 {
         do is = 0, ns-1
