@@ -9,6 +9,7 @@
       use b2mod_math
       use b2mod_transport_namelist
       use b2mod_input_profile
+      use b2mod_input_fields, only: transport_input_fields
       use b2mod_constants
       use b2mod_time
       use b2mod_b2cmpa
@@ -49,7 +50,8 @@
      *  dna0(nCv,0:ns-1), dpa0(nCv,0:ns-1),
      &  vla0(nCv,0:1,0:ns-1), vsa0(nCv,0:ns-1),
      &  hci0(nCv), hcn0(nCv), hcib(nCv,0:ns-1),
-     &  vma0(nCv,0:1,0:ns-1)                              !srv 15.12.05
+     &  vma0(nCv,0:1,0:ns-1),                             !srv 15.12.05
+     &  hcib_ipar(nCv,0:ns-1), vsa0_ipar(nCv,0:ns-1) !ipar for testing
       real (kind=R8) ::
      *  hce0(nCv), sig0(nCv), alf0(nCv),
      &  hvi0(nCv,0:1), hve0(nCv,0:1), dkt0(nCv), dzt0(nCv),
@@ -451,7 +453,6 @@ cxpb Corrected for dimensionality
         endif                                  !srv 02.12.04 }
         alf0(iCv) = dfalf*dv%ne(iCv)*sqrt(qe/pl%te(iCv))
       enddo
-
       if(switch%b2tqna_transport_inputfile.eq.1) then
         call transport_input(nCv, ns, geo, mpg, pl, dv, rt, hcib,
      &   dna0, dpa0, vla0, vsa0, hci0, hce0, sig0, alf0, ncall_b2tqna)
@@ -477,6 +478,44 @@ cxpb Corrected for dimensionality
           endif
         enddo
       endif
+
+
+
+
+      if(switch%b2tqna_transport_inputfields.eq.1) then
+#ifdef DBG
+        write(*,*) 'b2tqna_transport_inputfields = ',
+     &       switch%b2tqna_transport_inputfields,' !! CIPAR'
+#endif DBG
+        call transport_input_fields(nCv, ns, pl, hcib, vsa0)
+*     ..recompute hci0, hcn0
+        hci0 = 0.0_R8
+        hcn0 = 0.0_R8
+        do is = 0, ns-1
+*       ..re-compute hci0
+          !! default combined ion-neutral, add neutral contribution to "total" hci0
+          if (switch%tn_style.eq.0) then
+            hci0 = hci0 + hcib(:,is)
+          elseif (switch%tn_style.eq.1) then
+            if (.not.is_neutral(is))then
+              hci0 = hci0 + hcib(:,is)
+            endif
+          else
+            if (.not.is_neutral(is).or.nint(zn(is)).ne.1) then
+              hci0 = hci0 + hcib(:,is)
+            endif
+          endif
+*       ..re-compute hcn0
+          if (is_neutral(is).and.nint(zn(is)).eq.1) then
+            hcn0 = hcn0 + hcib(:,is)
+          endif
+        enddo
+
+      endif
+
+
+
+
 
       if(switch%b2tqna_iout.ne.0) then                               !srv 10.11.09 {
         do is = 0, ns-1
