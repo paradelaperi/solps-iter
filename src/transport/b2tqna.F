@@ -478,13 +478,22 @@ cxpb Corrected for dimensionality
         enddo
       endif
 
+
       if(switch%b2tqna_transport_inputfields.eq.1) then
-#ifdef DBG
-        write(*,*) 'b2tqna_transport_inputfields = ',
-     &       switch%b2tqna_transport_inputfields
-#endif DBG
-        call transport_input_fields(nCv, ns, pl, hcib, vsa0)
-*     ..recompute hci0, hcn0
+      ! =1 allows only complete nCv fields
+        call transport_input_fields(nCv, ns, pl, rt, dv,
+     &   .false., dna0, dpa0, vla0, vma0, vsa0,
+     &   hcib, hvi0, hce0, hve0, sig0, alf0)
+      else if(switch%b2tqna_transport_inputfields.eq.2) then
+      ! =2 allows partial nCv fields
+        call transport_input_fields(nCv, ns, pl, rt, dv,
+     &   .true., dna0, dpa0, vla0, vma0, vsa0,
+     &   hcib, hvi0, hce0, hve0, sig0, alf0)
+      endif
+
+      if(switch%b2tqna_transport_inputfields.eq.1 .or.
+     &   switch%b2tqna_transport_inputfields.eq.2) then
+*     ..recompute hci0 and hcn0 regardless of whether hcib was changed
         hci0 = 0.0_R8
         hcn0 = 0.0_R8
         do is = 0, ns-1
